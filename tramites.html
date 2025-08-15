@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quipux - Gestión de Trámites</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            --warning-gradient: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            --info-gradient: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            --purple-gradient: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 12px 40px rgba(0, 0, 0, 0.15);
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --border-color: #e2e8f0;
+            --focus-color: #4299e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeInUp 0.8s ease-out;
+            transition: margin-left 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-light);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--purple-gradient);
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #9f7aea, transparent);
+            margin-left: 20px;
+        }
+
+        .icon {
+            width: 32px;
+            height: 32px;
+            fill: #9f7aea;
+            filter: drop-shadow(0 2px 4px rgba(159, 122, 234, 0.3));
+        }
+
+        .tramites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .tramite-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: slideInUp 0.6s ease-out both;
+        }
+
+        .tramite-card:nth-child(1) { animation-delay: 0.1s; }
+        .tramite-card:nth-child(2) { animation-delay: 0.2s; }
+        .tramite-card:nth-child(3) { animation-delay: 0.3s; }
+        .tramite-card:nth-child(4) { animation-delay: 0.4s; }
+        .tramite-card:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tramite-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--success-gradient);
+            transition: all 0.3s ease;
+        }
+
+        .tramite-card:nth-child(2)::before { background: var(--info-gradient); }
+        .tramite-card:nth-child(3)::before { background: var(--warning-gradient); }
+        .tramite-card:nth-child(4)::before { background: var(--purple-gradient); }
+        .tramite-card:nth-child(5)::before { background: var(--primary-gradient); }
+
+        .tramite-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .tramite-card:hover::before {
+            height: 6px;
+        }
+
+        .tramite-card h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tramite-emoji {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .tramite-card p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .tramite-features {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .tramite-features li {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tramite-features li::before {
+            content: '✓';
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: var(--success-gradient);
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 16px rgba(72, 187, 120, 0.3);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .tramite-card:nth-child(2) .btn {
+            background: var(--info-gradient);
+            box-shadow: 0 4px 16px rgba(66, 153, 225, 0.3);
+        }
+
+        .tramite-card:nth-child(2) .btn:hover {
+            box-shadow: 0 8px 24px rgba(66, 153, 225, 0.4);
+        }
+
+        .tramite-card:nth-child(3) .btn {
+            background: var(--warning-gradient);
+            box-shadow: 0 4px 16px rgba(237, 137, 54, 0.3);
+        }
+
+        .tramite-card:nth-child(3) .btn:hover {
+            box-shadow: 0 8px 24px rgba(237, 137, 54, 0.4);
+        }
+
+        .tramite-card:nth-child(4) .btn {
+            background: var(--purple-gradient);
+            box-shadow: 0 4px 16px rgba(159, 122, 234, 0.3);
+        }
+
+        .tramite-card:nth-child(4) .btn:hover {
+            box-shadow: 0 8px 24px rgba(159, 122, 234, 0.4);
+        }
+
+        .tramite-card:nth-child(5) .btn {
+            background: var(--primary-gradient);
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .tramite-card:nth-child(5) .btn:hover {
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .back-button {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-light);
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .back-button svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-primary);
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, rgba(66, 153, 225, 0.1), rgba(49, 130, 206, 0.1));
+            border: 1px solid rgba(66, 153, 225, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .info-banner h4 {
+            color: var(--focus-color);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .info-banner p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: -280px;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-medium);
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .sidebar-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 16px 24px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover {
+            background: rgba(66, 153, 225, 0.1);
+            border-left-color: var(--focus-color);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(66, 153, 225, 0.15);
+            border-left-color: var(--focus-color);
+            color: var(--focus-color);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-light);
+            z-index: 1002;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .sidebar-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-primary);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-toggle.open svg {
+            transform: rotate(180deg);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .tramites-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .tramite-card {
+                padding: 24px;
+            }
+
+            .back-button {
+                top: 20px;
+                left: 20px;
+                width: 50px;
+                height: 50px;
+            }
+
+            .sidebar {
+                width: 100%;
+                left: -100%;
+            }
+
+            .container.sidebar-open {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                top: 20px;
+                left: 20px;
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>🚗 QUIPUX</h3>
+            <p>Sistema de Tránsito</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="vehiculos.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M5,11L6.5,6.5H17.5L19,11M17.5,16A1.5,1.5 0 0,1 16,14.5A1.5,1.5 0 0,1 17.5,13A1.5,1.5 0 0,1 19,14.5A1.5,1.5 0 0,1 17.5,16M6.5,16A1.5,1.5 0 0,1 5,14.5A1.5,1.5 0 0,1 6.5,13A1.5,1.5 0 0,1 8,14.5A1.5,1.5 0 0,1 6.5,16M18.92,6C18.72,5.42 18.16,5 17.5,5H6.5C5.84,5 5.28,5.42 5.08,6L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6Z"/>
+                </svg>
+                Vehículos
+            </a>
+            <a href="conductores.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                </svg>
+                Conductores
+            </a>
+            <a href="infracciones.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M12,2L13.09,8.26L22,9L13.09,9.74L12,16L10.91,9.74L2,9L10.91,8.26L12,2M12,6.5L11.5,8.5L9.5,9L11.5,9.5L12,11.5L12.5,9.5L14.5,9L12.5,8.5L12,6.5Z"/>
+                </svg>
+                Infracciones
+            </a>
+            <a href="comparendos.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                </svg>
+                Comparendos
+            </a>
+            <a href="tramites.html" class="nav-item active">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19M17,12H7V10H17V12M15,16H7V14H15V16M17,8H7V6H17V8Z"/>
+                </svg>
+                Trámites
+            </a>
+            <a href="reportes.html" class="nav-item">
+                <svg class="nav-icon" viewBox="0 0 24 24">
+                    <path d="M3,3V21H21V3H3M5,19V5H19V19H5M7,7V9H17V7H7M7,11V13H17V11H7M7,15V17H14V15H7Z"/>
+                </svg>
+                Reportes
+            </a>
+        </nav>
+    </div>
+
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24">
+            <path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/>
+        </svg>
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1>📋 QUIPUX</h1>
+            <p>Sistema Integral de Gestión de Tránsito y Movilidad</p>
+        </div>
+
+        <div class="section-title">
+            <svg class="icon" viewBox="0 0 24 24">
+                <path d="M19,3H5C3.9,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19Z"/>
+            </svg>
+            Gestión de Trámites
+        </div>
+
+        <div class="info-banner">
+            <h4>🚀 Trámites Digitales Disponibles</h4>
+            <p>Realiza todos tus trámites vehiculares de forma rápida y segura desde la comodidad de tu hogar</p>
+        </div>
+
+        <div class="tramites-grid">
+            <div class="tramite-card">
+                <h3><span class="tramite-emoji">🆕</span> Matrícula Inicial</h3>
+                <p>Registro de un vehículo nuevo en el RUNT. Proceso completo para vehículos 0 kilómetros o importados.</p>
+                <ul class="tramite-features">
+                    <li>Registro en el RUNT</li>
+                    <li>Asignación de placa</li>
+                    <li>Expedición de tarjeta de propiedad</li>
+                    <li>Validación técnico-mecánica</li>
+                </ul>
+                <button class="btn">Iniciar Trámite</button>
+            </div>
+
+            <div class="tramite-card">
+                <h3><span class="tramite-emoji">🔄</span> Traspaso de Propiedad</h3>
+                <p>Cambio de propietario del vehículo. Transferencia legal de la propiedad entre particulares.</p>
+                <ul class="tramite-features">
+                    <li>Cambio de propietario</li>
+                    <li>Actualización de datos</li>
+                    <li>Nueva tarjeta de propiedad</li>
+                    <li>Validación de documentos</li>
+                </ul>
+                <button class="btn">Iniciar Trámite</button>
+            </div>
+
+            <div class="tramite-card">
+                <h3><span class="tramite-emoji">❌</span> Cancelación de Matrícula</h3>
+                <p>Baja definitiva del vehículo del registro nacional. Para vehículos dados de baja por siniestro o desintegración.</p>
+                <ul class="tramite-features">
+                    <li>Baja definitiva del RUNT</li>
+                    <li>Cancelación de placa</li>
+                    <li>Certificado de cancelación</li>
+                    <li>Liberación de obligaciones</li>
+                </ul>
+                <button class="btn">Iniciar Trámite</button>
+            </div>
+
+            <div class="tramite-card">
+                <h3><span class="tramite-emoji">🔧</span> Cambio de Características</h3>
+                <p>Modificación de color, motor u otras características técnicas del vehículo registradas en el RUNT.</p>
+                <ul class="tramite-features">
+                    <li>Cambio de color</li>
+                    <li>Modificación de motor</li>
+                    <li>Actualización de datos técnicos</li>
+                    <li>Nueva tarjeta de propiedad</li>
+                </ul>
+                <button class="btn">Iniciar Trámite</button>
+            </div>
+
+            <div class="tramite-card">
+                <h3><span class="tramite-emoji">📄</span> Duplicado de Documentos</h3>
+                <p>Reposición de matrícula, licencia de tránsito o tarjeta de propiedad perdida, hurtada o deteriorada.</p>
+                <ul class="tramite-features">
+                    <li>Duplicado de tarjeta de propiedad</li>
+                    <li>Duplicado de licencia de tránsito</li>
+                    <li>Reporte de pérdida o hurto</li>
+                    <li>Entrega a domicilio</li>
+                </ul>
+                <button class="btn">Iniciar Trámite</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Funcionalidad de los botones de trámites
+        document.querySelectorAll('.btn').forEach((button, index) => {
+            button.addEventListener('click', function() {
+                const tramiteNames = [
+                    'Matrícula Inicial',
+                    'Traspaso de Propiedad',
+                    'Cancelación de Matrícula',
+                    'Cambio de Características',
+                    'Duplicado de Documentos'
+                ];
+                
+                const originalText = this.innerHTML;
+                this.innerHTML = '⏳ Iniciando...';
+                this.disabled = true;
+                
+                setTimeout(() => {
+                    this.innerHTML = '✓ Trámite Iniciado';
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                        
+                        // Simulación de redirección al formulario específico
+                        alert(`Redirigiendo al formulario de: ${tramiteNames[index]}\n\nEn una aplicación real, esto abriría el formulario específico para este trámite.`);
+                    }, 2000);
+                }, 1500);
+            });
+        });
+
+        // Animación de entrada para las tarjetas
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.tramite-card');
+            
+            // Efecto de hover mejorado
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-12px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+
+        // Efecto de partículas en el fondo
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.style.position = 'fixed';
+            particle.style.width = '4px';
+            particle.style.height = '4px';
+            particle.style.background = 'rgba(255, 255, 255, 0.6)';
+            particle.style.borderRadius = '50%';
+            particle.style.pointerEvents = 'none';
+            particle.style.zIndex = '-1';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = window.innerHeight + 'px';
+            
+            document.body.appendChild(particle);
+            
+            const animation = particle.animate([
+                { transform: 'translateY(0px)', opacity: 1 },
+                { transform: `translateY(-${window.innerHeight + 100}px)`, opacity: 0 }
+            ], {
+                duration: Math.random() * 3000 + 2000,
+                easing: 'linear'
+            });
+            
+            animation.onfinish = () => particle.remove();
+        }
+
+        // Crear partículas ocasionalmente
+        setInterval(createParticle, 2000);
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            const toggle = document.getElementById('sidebarToggle');
+            const container = document.querySelector('.container');
+            
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+            toggle.classList.toggle('open');
+            
+            if (window.innerWidth > 768) {
+                container.classList.toggle('sidebar-open');
+            }
+        }
+
+        // Cerrar sidebar al hacer clic fuera en dispositivos móviles
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(e.target) && 
+                !toggle.contains(e.target) && 
+                sidebar.classList.contains('open')) {
+                toggleSidebar();
+            }
+        });
+
+        // Manejar cambio de tamaño de la ventana
+        window.addEventListener('resize', function() {
+            const sidebar = document.getElementById('sidebar');
+            const container = document.querySelector('.container');
+            const overlay = document.querySelector('.sidebar-overlay');
+            
+            if (window.innerWidth > 768) {
+                overlay.classList.remove('show');
+            } else {
+                container.classList.remove('sidebar-open');
+            }
+        });
+    </script>
+</body>
+</html>
